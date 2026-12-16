@@ -829,7 +829,7 @@
   //   A "Name" | B "Points" | C "Last updated"      ← leaderboard (masked names, e.g. "Chi***", and challenge totals)
   //   E "Date" | F "1st" | G "2nd" | H "3rd"        ← daily Top 3 winners, one row per day (date like "Dec 17")
   //   Columns can be in any order: the page finds them by their header names.
-  const SHEET_ID = "1pq9a4ik7MOohwbTAMEZQNRPyoe2LH7-NUWlcTbzNk_U";
+  const SHEET_ID = "108qHphAurr86JASCFeMr4oMC2t-oUlLbg0zXU8oKevk";
 
   // ---------------- LUCKY DRAW ----------------
   const DRAW_START = "2026-12-17", DRAW_END = "2026-12-23";   // daily draw days (Nigeria time)
@@ -863,13 +863,18 @@
   const fmtN = n => Number(n).toLocaleString("en-US");
 
   // Preview: add ?preview=before, ?preview=live or ?preview=ended to the URL to see each state (with sample data)
-  const PREVIEW = new URLSearchParams(location.search).get("preview");
-  const OFFSET = PREVIEW === "live" ? (START.getTime() + 2.4 * 86400000) - Date.now()
+  const QS = new URLSearchParams(location.search);
+  const PREVIEW = QS.get("preview");
+  // Test a day with the REAL sheet data: ?day=1 (Dec 17) ... ?day=7 (Dec 23), ?day=8 (Dec 24, payout day). Clock = 12:00 noon Nigeria time that day.
+  const TEST_DAY = Math.max(0, Math.min(8, parseInt(QS.get("day"), 10) || 0));
+  const OFFSET = TEST_DAY ? (START.getTime() + (TEST_DAY - 1) * 86400000 + 12 * 3600000) - Date.now()
+               : PREVIEW === "live" ? (START.getTime() + 2.4 * 86400000) - Date.now()
                : PREVIEW === "ended" ? (END.getTime() + 3600000) - Date.now()
                : PREVIEW === "before" ? (START.getTime() - 3 * 86400000 - 5000000) - Date.now() : 0;
   const now = () => new Date(Date.now() + OFFSET);
-  const SAMPLE = PREVIEW === "live" || PREVIEW === "ended";
-  if (PREVIEW) document.body.insertAdjacentHTML("beforeend", `<span class="preview-badge">Preview: ${esc(PREVIEW)}</span>`);
+  const SAMPLE = !TEST_DAY && (PREVIEW === "live" || PREVIEW === "ended");
+  if (TEST_DAY) document.body.insertAdjacentHTML("beforeend", `<span class="preview-badge">Test: Day ${TEST_DAY} · real sheet</span>`);
+  else if (PREVIEW) document.body.insertAdjacentHTML("beforeend", `<span class="preview-badge">Preview: ${esc(PREVIEW)}</span>`);
 
 
   // ---------- challenge days (GMT+1 calendar days) ----------
